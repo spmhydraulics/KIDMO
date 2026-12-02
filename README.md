@@ -42,6 +42,10 @@ npm run parent       # build & run Parent on a connected Android device
 npm run child        # build & run Child
 ```
 
+No Android Studio? Build APKs in the cloud with EAS (each app has an `eas.json`):
+`npm i -g eas-cli && eas login`, then `eas init` and `eas build -p android --profile preview` in
+`apps/parent` and `apps/child`. See [docs/SETUP.md](docs/SETUP.md) §4b.
+
 ## What it does *not* do
 
 Android (and Google Play policy) doesn't allow reading other apps' messages or feeds, so KIDMO

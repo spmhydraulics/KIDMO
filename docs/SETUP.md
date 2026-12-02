@@ -74,6 +74,51 @@ cd android; .\gradlew assembleRelease
 
 The APK is in `android/app/build/outputs/apk/release/`.
 
+### 4b. Build in the cloud with EAS (no Android Studio needed)
+
+EAS builds the APK on Expo's servers and gives you a download link, so you can skip the local Android
+SDK. Both apps already have an `eas.json` with `development`, `preview` and `production` profiles.
+
+1. Install the CLI and sign in (free Expo account): `npm install -g eas-cli`, then `eas login`.
+2. Link each app to an EAS project (run once in **each** of `apps/parent` and `apps/child`):
+
+   ```powershell
+   eas init
+   ```
+
+   This adds an `extra.eas.projectId` to the app. Commit that change.
+3. Cloud builds don't see your local `.env`, so register the config as EAS **environment variables**
+   for the `preview` and `production` environments (run in each app folder):
+
+   ```powershell
+   eas env:create --name EXPO_PUBLIC_FIREBASE_API_KEY --value "<value>" --environment preview --environment production
+   # repeat for each EXPO_PUBLIC_FIREBASE_* value from your .env
+   ```
+
+   For the **parent** app also add the Maps key and upload `google-services.json` as a file secret:
+
+   ```powershell
+   eas env:create --name GOOGLE_MAPS_API_KEY --value "<value>" --environment preview --environment production
+   eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment preview --environment production
+   ```
+
+   (`app.config.ts` already reads `GOOGLE_MAPS_API_KEY`; set `android.googleServicesFile` to
+   `process.env.GOOGLE_SERVICES_JSON` if you use the file-secret route.)
+4. Build an installable APK:
+
+   ```powershell
+   cd apps/parent; eas build -p android --profile preview
+   cd ../child; eas build -p android --profile preview
+   ```
+
+   When it finishes, open the link and install the APK on each phone (allow "install from unknown
+   sources"). Use `--profile development` instead if you want the hot-reload dev client; `production`
+   produces an `.aab` for the Play Store.
+
+> Device Owner setup (section 5b) still needs a USB cable and `adb` once — install the Android
+> "platform-tools" (just `adb`, not the whole SDK) from
+> <https://developer.android.com/tools/releases/platform-tools> if you went the EAS-only route.
+
 ## 5. First use
 
 1. **Parent phone:** open KIDMO Parent > create an account > **Add a child** > enter a name.
