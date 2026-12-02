@@ -16,6 +16,7 @@ const googleServicesFile =
 const config: ExpoConfig = {
   name: 'KIDMO Parent',
   slug: 'kidmo-parent',
+  owner: 'anand-pandey',
   scheme: 'kidmoparent',
   version: '0.1.0',
   orientation: 'portrait',
@@ -35,6 +36,7 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#4F46E5' }],
   ],
   experiments: { typedRoutes: false },
+  extra: { eas: { projectId: '37b0f6a8-5885-49b3-bc85-6f6bac786116' } },
 };
 
 export default config;

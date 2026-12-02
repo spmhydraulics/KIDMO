@@ -8,6 +8,7 @@ const CHILD_APP_NAME = process.env.CHILD_APP_NAME || 'Device Health';
 const config: ExpoConfig = {
   name: CHILD_APP_NAME,
   slug: 'kidmo-child',
+  owner: 'anand-pandey',
   scheme: 'kidmochild',
   version: '0.1.0',
   orientation: 'portrait',
@@ -42,6 +43,7 @@ const config: ExpoConfig = {
     ['expo-camera', { cameraPermission: 'Used once to scan the pairing QR code from your parent’s phone.' }],
   ],
   experiments: { typedRoutes: false },
+  extra: { eas: { projectId: '514a9992-e5d1-43aa-a214-2fd4adecbb94' } },
 };
 
 export default config;
