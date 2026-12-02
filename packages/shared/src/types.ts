@@ -143,6 +143,24 @@ export interface InstalledAppsDoc {
   updatedAt: number;
 }
 
+/**
+ * A website the child's device looked up through the filter.
+ * Domain only — HTTPS hides full URLs and search terms.
+ */
+export interface WebVisit {
+  domain: string;
+  /** DNS lookups seen for this domain (rough "how often"). */
+  count: number;
+  lastTs: number;
+  blocked: boolean;
+}
+
+export interface WebHistoryDoc {
+  /** Most recent first, capped. */
+  sites: WebVisit[];
+  updatedAt: number;
+}
+
 export interface Pairing {
   parentUid: string;
   childId: string;

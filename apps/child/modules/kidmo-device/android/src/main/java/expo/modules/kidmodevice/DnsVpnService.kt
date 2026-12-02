@@ -78,7 +78,9 @@ class DnsVpnService : VpnService(), Runnable {
   private fun handle(q: DnsPacket.UdpQuery, output: FileOutputStream) {
     val rules = RulesStore.load(this)
     val name = DnsPacket.questionName(q.dns)
-    val answer = if (name != null && RulesStore.isDomainBlocked(rules, name)) {
+    val blocked = name != null && RulesStore.isDomainBlocked(rules, name)
+    if (name != null) DomainLog.record(this, name, blocked)
+    val answer = if (blocked) {
       DnsPacket.blockedResponse(q.dns)
     } else {
       forward(q.dns, if (rules.familyFilter) FAMILY_DNS else PLAIN_DNS)

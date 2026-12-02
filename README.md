@@ -5,8 +5,10 @@ Two Android apps plus a small backend:
 - **KIDMO Parent** (`apps/parent`): live map (phone + GPS tracker), location history, safe/unsafe
   places with arrive/leave alerts, per-app screen time, daily limits, bedtime, app blocking, website
   blocking, alerts (SOS, protection turned off, phone offline, tracker battery low).
-- **KIDMO Child** (`apps/child`): pairs with the parent by QR/code, shares location in the background,
-  reports screen time, enforces limits/blocks through a native Kotlin module, has an SOS button.
+- **KIDMO Child** (`apps/child`): installs under a discreet name ("Device Health"), pairs with the
+  parent by QR/code, shares location in the background, reports screen time and visited website
+  domains, enforces limits/blocks through a native Kotlin module, has an SOS button, and can be locked
+  as Device Owner so it can't be uninstalled.
 - **Backend** (`firebase/`): Firestore + security rules, Cloud Functions for pairing, geofence alerts,
   push notifications, the GPS-tracker webhook and housekeeping.
 - **GPS tracker** (`traccar/`): Traccar server config that forwards tracker positions to KIDMO.

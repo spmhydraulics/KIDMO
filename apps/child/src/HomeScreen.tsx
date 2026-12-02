@@ -25,6 +25,7 @@ import {
   sendSos,
   uploadInstalledApps,
   uploadUsage,
+  uploadWebHistory,
 } from './sync';
 import { registerSyncTask } from './tasks';
 
@@ -41,9 +42,12 @@ export function HomeScreen({ pairing, onUnpaired }: { pairing: StoredPairing; on
   const [child, setChild] = useState<Child | null>(null);
   const [todayMinutes, setTodayMinutes] = useState(0);
   const [sending, setSending] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   const refresh = useCallback(async () => {
     await startLocationTracking().catch(() => false);
+    // If provisioned as Device Owner, keep uninstall + factory reset blocked.
+    if (KidmoDevice.isDeviceOwner()) setLocked(KidmoDevice.applyLockdown());
     const p = await getPermissionStatus();
     setPerms(p);
     const start = new Date();
@@ -53,6 +57,7 @@ export function HomeScreen({ pairing, onUnpaired }: { pairing: StoredPairing; on
       await ensureSignedIn();
       await reportStatus(childId);
       await uploadUsage(childId);
+      await uploadWebHistory(childId);
       if (p.usageAccess) await uploadInstalledApps(childId);
     } catch (e) {
       if (isPermissionDenied(e)) {
@@ -188,9 +193,15 @@ export function HomeScreen({ pairing, onUnpaired }: { pairing: StoredPairing; on
         ) : null}
       </View>
 
+      {locked ? (
+        <View style={[s.card, { backgroundColor: '#EEF2FF' }]}>
+          <Text style={{ fontSize: 14, color: '#4F46E5' }}>🔒 Protected device — this app can't be removed.</Text>
+        </View>
+      ) : null}
+
       {allGood ? (
         <View style={[s.card, { backgroundColor: '#F0FDF4' }]}>
-          <Text style={{ fontSize: 16, color: '#16A34A', fontWeight: '600' }}>✓ All set. KIDMO is protecting this phone.</Text>
+          <Text style={{ fontSize: 16, color: '#16A34A', fontWeight: '600' }}>✓ All set. This phone is protected.</Text>
         </View>
       ) : (
         <View style={s.card}>

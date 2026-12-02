@@ -4,6 +4,7 @@ import * as Location from 'expo-location';
 import { addDoc, collection, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import {
   DEFAULT_RULES,
+  WEB_HISTORY_LIMIT,
   localDateKey,
   paths,
   type Alert,
@@ -13,6 +14,7 @@ import {
   type InstalledAppsDoc,
   type LocationPoint,
   type PermissionStatus,
+  type WebHistoryDoc,
 } from '@kidmo/shared';
 import KidmoDevice from '../modules/kidmo-device';
 import { db, ensureSignedIn } from './firebase';
@@ -127,6 +129,20 @@ export async function uploadInstalledApps(childId: string, force = false) {
   await setNumber(LAST_APPS_UPLOAD, Date.now());
 }
 
+/** Uploads the rolling list of visited website domains for the parent's web history. */
+export async function uploadWebHistory(childId: string) {
+  const domains = KidmoDevice.getRecentDomains();
+  if (!domains.length) return;
+  const sites = domains.slice(0, WEB_HISTORY_LIMIT).map((d) => ({
+    domain: d.domain,
+    count: d.count,
+    lastTs: d.lastTs,
+    blocked: d.blocked,
+  }));
+  const data: WebHistoryDoc = { sites, updatedAt: Date.now() };
+  await setDoc(doc(db, paths.webHistory(childId)), data);
+}
+
 /** Writes a location unless it's a near-duplicate of the last one (saves battery and writes). */
 export async function uploadLocation(childId: string, loc: Location.LocationObject) {
   const point: LocationPoint = {
@@ -173,7 +189,7 @@ export async function runFullSync() {
   await ensureSignedIn();
   try {
     await syncRules(childId);
-    await Promise.allSettled([uploadUsage(childId), uploadInstalledApps(childId)]);
+    await Promise.allSettled([uploadUsage(childId), uploadInstalledApps(childId), uploadWebHistory(childId)]);
     await reportStatus(childId);
   } catch (e) {
     if (isPermissionDenied(e)) await handleUnpaired();

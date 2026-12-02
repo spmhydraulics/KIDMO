@@ -113,7 +113,11 @@ export default function MapTab() {
 
       <View style={s.panel}>
         {phone ? (
-          <Text style={s.line}>📱 Phone · {timeAgo(phone.ts, now)}{phone.accuracy ? ` · ±${Math.round(phone.accuracy)} m` : ''}</Text>
+          <Text style={s.line}>
+            📱 Phone · {timeAgo(phone.ts, now)}
+            {child.status?.battery != null ? ` · 🔋${child.status.battery}%` : ''}
+            {phone.accuracy ? ` · ±${Math.round(phone.accuracy)} m` : ''}
+          </Text>
         ) : null}
         {tracker ? (
           <Text style={s.line}>

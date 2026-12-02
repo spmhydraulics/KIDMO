@@ -91,6 +91,11 @@ service cloud.firestore {
         allow write: if isDeviceOf(childId);
       }
 
+      match /meta/webHistory {
+        allow read, delete: if isParentOf(childId);
+        allow write: if isDeviceOf(childId);
+      }
+
       // meta/geoState and anything else: server only.
     }
   }

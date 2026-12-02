@@ -15,8 +15,8 @@ export async function startLocationTracking(): Promise<boolean> {
     distanceInterval: 50,
     pausesUpdatesAutomatically: false,
     foregroundService: {
-      notificationTitle: 'KIDMO is active',
-      notificationBody: 'Sharing your location with your parent',
+      notificationTitle: 'Device Health',
+      notificationBody: 'Safety & location service active',
       notificationColor: '#4F46E5',
       killServiceOnDestroy: false,
     },

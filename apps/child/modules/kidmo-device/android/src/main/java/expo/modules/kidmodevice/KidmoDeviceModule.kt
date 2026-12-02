@@ -92,6 +92,15 @@ class KidmoDeviceModule : Module() {
     }
 
     Function("isVpnRunning") { DnsVpnService.running }
+
+    // --- Website history -----------------------------------------------------
+    Function("getRecentDomains") { DomainLog.recent(context) }
+    Function("clearDomains") { DomainLog.clear(context) }
+
+    // --- Device Owner lockdown ----------------------------------------------
+    Function("isDeviceOwner") { DeviceOwner.isDeviceOwner(context) }
+    Function("applyLockdown") { DeviceOwner.applyLockdown(context) }
+    Function("removeLockdown") { DeviceOwner.removeLockdown(context) }
   }
 
   private fun openSettings(intent: Intent) {

@@ -97,6 +97,43 @@ The APK is in `android/app/build/outputs/apk/release/`.
 
 If your child turns any protection off, the parent app shows an alert.
 
+## 5b. Lock the app down so it can't be removed (optional, strongest)
+
+By default the child app installs with a **discreet name** ("Device Health") and a plain icon so it
+doesn't stand out — but your child could still uninstall it from Settings. To stop that, make KIDMO the
+phone's **Device Owner**. This is the lawful, no-root way to prevent uninstall and block factory reset.
+
+> **Important facts, so you're not surprised:**
+> - This is **not** a hidden/stealth app. Android requires monitoring apps to stay visible, and the
+>   icon can't be hidden on Android 10+. The child will know it's there — which is also what the law
+>   generally expects for monitoring a minor.
+> - Device Owner must be set up on a **freshly reset phone with no Google account signed in yet**.
+> - It **cannot** make the app survive a factory reset — nothing short of rooting the phone can, and
+>   rooting breaks banking/Google apps and is itself a security risk, so don't. Instead, Device Owner
+>   lets you **disable the factory-reset option entirely**, which is the practical equivalent.
+
+Steps:
+
+1. On the child's phone: **factory reset it** (Settings > System > Reset), and during setup **skip
+   adding any Google account** for now. Enable Developer options (tap *Build number* 7 times) and turn
+   on **USB debugging**.
+2. Install the child app via USB (`npm run child`, or install the APK with `adb install`).
+3. Connect the phone to your PC and run:
+
+   ```powershell
+   adb shell dpm set-device-owner com.kidmo.child/expo.modules.kidmodevice.KidmoDeviceAdminReceiver
+   ```
+
+   You should see `Success: Device owner set`. (It fails if a Google account was already added — reset
+   and try again before signing in.)
+4. Open the child app once. It applies the lockdown automatically and shows
+   **"🔒 Protected device — this app can't be removed."** You can now sign in to Google and finish the
+   setup checklist.
+
+To undo later: in the child app the lockdown is reapplied on every launch, so remove it with
+`adb shell dpm remove-active-admin com.kidmo.child/expo.modules.kidmodevice.KidmoDeviceAdminReceiver`
+(or factory reset the phone).
+
 ## 6. GPS tracker (optional)
 
 Any GPS tracker or kids' 4G watch that supports a **custom server** works (look for GT06, H02 or TK103
@@ -119,9 +156,10 @@ protocol in the specs; ask the seller for the "server setting SMS command").
 
 ## Privacy and fairness
 
-- Tell your child what KIDMO does. The child app is always visible and shows a "KIDMO is active"
-  notification. It never reads messages or screen content: the accessibility service only sees
-  *which app* is open.
+- Tell your child what KIDMO does. The child app is always visible and shows a persistent
+  "Device Health" notification. It never reads messages or screen content: the accessibility service
+  only sees *which app* is open, and the website history is **domain names only** (e.g. `youtube.com`)
+  — the actual pages and search terms are encrypted and never visible to anyone.
 - Location history is deleted automatically after 30 days (`LOCATION_RETENTION_DAYS`).
 - Deleting a child in the parent app removes their places, alerts, usage and history.
 

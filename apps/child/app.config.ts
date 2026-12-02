@@ -1,7 +1,12 @@
 import type { ExpoConfig } from 'expo/config';
 
+// Discreet (not hidden) display name so the app doesn't stand out in the launcher.
+// Change CHILD_APP_NAME if you prefer another low-key label. Must stay visible per
+// store policy — this is not stealth, and on Android 10+ the icon can't be hidden.
+const CHILD_APP_NAME = process.env.CHILD_APP_NAME || 'Device Health';
+
 const config: ExpoConfig = {
-  name: 'KIDMO Child',
+  name: CHILD_APP_NAME,
   slug: 'kidmo-child',
   scheme: 'kidmochild',
   version: '0.1.0',

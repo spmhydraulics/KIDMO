@@ -9,9 +9,10 @@ import {
   type Child,
   type InstalledApp,
   type InstalledAppsDoc,
+  type WebHistoryDoc,
 } from '@kidmo/shared';
 import { updateRules } from '../../../src/api';
-import { useDoc } from '../../../src/hooks';
+import { timeAgo, useDoc, useNow } from '../../../src/hooks';
 import { Button, Card, Chips, Field, Muted, Screen, Title, colors, styles } from '../../../src/ui';
 
 type Section = 'apps' | 'web';
@@ -20,6 +21,8 @@ export default function BlockingTab() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: child } = useDoc<Child>(paths.child(id));
   const { data: installed } = useDoc<InstalledAppsDoc>(paths.installedApps(id));
+  const { data: webHistory } = useDoc<WebHistoryDoc>(paths.webHistory(id));
+  const now = useNow();
   const rules = child?.rules ?? DEFAULT_RULES;
   const [section, setSection] = useState<Section>('apps');
   const [search, setSearch] = useState('');
@@ -76,6 +79,14 @@ export default function BlockingTab() {
     setDomain('');
   };
 
+  const blockDomain = (d: string) =>
+    updateRules(id, { blockedDomains: [...new Set([...rules.blockedDomains, d])] });
+  const unblockDomain = (d: string) =>
+    updateRules(id, { blockedDomains: rules.blockedDomains.filter((x) => x !== d) });
+
+  // Most-recent visited sites that aren't explicitly blocked yet.
+  const visited = (webHistory?.sites ?? []).filter((v) => !rules.blockedDomains.includes(v.domain)).slice(0, 40);
+
   const header = (
     <View style={{ padding: 16, paddingBottom: 0 }}>
       <Chips
@@ -112,15 +123,46 @@ export default function BlockingTab() {
                 <Field value={domain} onChangeText={setDomain} placeholder="example.com" autoCapitalize="none" keyboardType="url" onSubmitEditing={addDomain} />
                 <Button title="Block website" onPress={addDomain} disabled={!domain.trim()} />
               </Card>
+              <Card>
+                <Title>Recently visited</Title>
+                <Muted>
+                  Websites opened on {child?.name ?? 'the'} phone (newest first). These are site names only — the exact
+                  pages and searches are encrypted and can't be shown.
+                </Muted>
+                {visited.length === 0 ? (
+                  <Muted>
+                    {webHistory ? 'Nothing yet.' : 'Appears once "Safe browsing" is on and the phone has browsed.'}
+                  </Muted>
+                ) : null}
+                {visited.map((v) => (
+                  <View key={v.domain} style={[styles.row, { marginTop: 10 }]}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
+                      <Text style={{ fontSize: 15 }} numberOfLines={1}>
+                        {v.domain}
+                      </Text>
+                      <Muted>
+                        {v.count}×{v.lastTs ? ` · ${timeAgo(v.lastTs, now)}` : ''}
+                      </Muted>
+                    </View>
+                    <Pressable hitSlop={8} onPress={() => blockDomain(v.domain)}>
+                      <Text style={{ color: colors.danger, fontWeight: '600' }}>Block</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </Card>
+              {rules.blockedDomains.length ? (
+                <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
+                  <Muted>Blocked websites</Muted>
+                </View>
+              ) : null}
             </>
           }
           renderItem={({ item }) => (
             <Card style={styles.row}>
-              <Text style={{ fontSize: 16 }}>🚫 {item}</Text>
-              <Pressable
-                hitSlop={10}
-                onPress={() => updateRules(id, { blockedDomains: rules.blockedDomains.filter((d) => d !== item) })}
-              >
+              <Text style={{ fontSize: 16 }} numberOfLines={1}>
+                🚫 {item}
+              </Text>
+              <Pressable hitSlop={10} onPress={() => unblockDomain(item)}>
                 <Text style={{ color: colors.primary }}>Unblock</Text>
               </Pressable>
             </Card>

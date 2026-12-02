@@ -12,6 +12,13 @@ export interface NativeInstalledApp {
   isSystem: boolean;
 }
 
+export interface RecentDomain {
+  domain: string;
+  count: number;
+  lastTs: number;
+  blocked: boolean;
+}
+
 interface KidmoDeviceNative {
   hasUsageAccess(): boolean;
   openUsageAccessSettings(): void;
@@ -26,8 +33,16 @@ interface KidmoDeviceNative {
   isVpnRunning(): boolean;
   getUsage(startMs: number, endMs: number): UsageEntry[];
   getInstalledApps(): NativeInstalledApp[];
+  /** Website domains looked up through the filter, most-recent first. */
+  getRecentDomains(): RecentDomain[];
+  clearDomains(): void;
   /** Rules JSON (ChildRules) used by the accessibility blocker and DNS filter. */
   setRules(json: string): void;
+  /** True when provisioned as Device Owner (uninstall/factory-reset lockdown possible). */
+  isDeviceOwner(): boolean;
+  /** Blocks uninstall + factory reset. Returns false if not Device Owner. */
+  applyLockdown(): boolean;
+  removeLockdown(): boolean;
 }
 
 const native = requireOptionalNativeModule<KidmoDeviceNative>('KidmoDevice');
@@ -48,7 +63,12 @@ const stub: KidmoDeviceNative = {
   isVpnRunning: () => false,
   getUsage: () => [],
   getInstalledApps: () => [],
+  getRecentDomains: () => [],
+  clearDomains: () => {},
   setRules: () => {},
+  isDeviceOwner: () => false,
+  applyLockdown: () => false,
+  removeLockdown: () => false,
 };
 
 export default native ?? stub;

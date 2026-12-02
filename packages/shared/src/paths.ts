@@ -9,6 +9,7 @@ export const paths = {
   alerts: (childId: string) => `children/${childId}/alerts`,
   places: (childId: string) => `children/${childId}/places`,
   installedApps: (childId: string) => `children/${childId}/meta/installedApps`,
+  webHistory: (childId: string) => `children/${childId}/meta/webHistory`,
   geoState: (childId: string) => `children/${childId}/meta/geoState`,
   pairings: 'pairings',
   pairing: (code: string) => `pairings/${code}`,
@@ -18,6 +19,8 @@ export const paths = {
 
 /** How long location history is kept. */
 export const LOCATION_RETENTION_DAYS = 30;
+/** Max website domains kept in the rolling web-history doc. */
+export const WEB_HISTORY_LIMIT = 200;
 /** How long a pairing code stays valid. */
 export const PAIRING_TTL_MS = 15 * 60 * 1000;
 /** Pairing code alphabet without look-alike characters (0/O, 1/I/L). */
