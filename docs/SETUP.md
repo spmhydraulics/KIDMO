@@ -102,8 +102,8 @@ SDK. Both apps already have an `eas.json` with `development`, `preview` and `pro
    eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment preview --environment production
    ```
 
-   (`app.config.ts` already reads `GOOGLE_MAPS_API_KEY`; set `android.googleServicesFile` to
-   `process.env.GOOGLE_SERVICES_JSON` if you use the file-secret route.)
+   (`app.config.ts` already reads both `GOOGLE_MAPS_API_KEY` and the `GOOGLE_SERVICES_JSON`
+   file secret, so no edit is needed — the cloud build picks them up automatically.)
 4. Build an installable APK:
 
    ```powershell

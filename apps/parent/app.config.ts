@@ -3,9 +3,15 @@ import path from 'node:path';
 import type { ExpoConfig } from 'expo/config';
 
 // google-services.json is only needed for push notifications (FCM).
-const googleServicesFile = fs.existsSync(path.join(__dirname, 'google-services.json'))
-  ? './google-services.json'
-  : undefined;
+// On EAS cloud builds it arrives as the GOOGLE_SERVICES_JSON file secret (a path);
+// locally we look for the file next to this config.
+const localGoogleServices = path.join(__dirname, 'google-services.json');
+const googleServicesFile =
+  process.env.GOOGLE_SERVICES_JSON && fs.existsSync(process.env.GOOGLE_SERVICES_JSON)
+    ? process.env.GOOGLE_SERVICES_JSON
+    : fs.existsSync(localGoogleServices)
+      ? './google-services.json'
+      : undefined;
 
 const config: ExpoConfig = {
   name: 'KIDMO Parent',
