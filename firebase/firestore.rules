@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// Access model:
+//  - A parent (email/password user) owns children/{childId} docs where parentUid == their uid.
+//  - A child phone (anonymous user) is linked to one child doc via deviceUid, set by the
+//    claimPairing Cloud Function. It may only write its own telemetry.
+//  - Cloud Functions use the Admin SDK and bypass these rules
+//    (geofence alerts, tracker positions, lastLocation, pairing).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function childDoc(childId) { return get(/databases/$(database)/documents/children/$(childId)).data; }
+    function isParentOf(childId) { return signedIn() && childDoc(childId).parentUid == uid(); }
+    function isDeviceOf(childId) { return signedIn() && childDoc(childId).deviceUid == uid(); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function isNum(v) { return v is int || v is float; }
+
+    match /parents/{parentUid} {
+      allow read, write: if signedIn() && uid() == parentUid;
+    }
+
+    match /pairings/{code} {
+      // Parent creates a code for one of their children; claiming happens in a Cloud Function.
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && isParentOf(request.resource.data.childId)
+        && request.resource.data.claimedBy == null;
+      allow read, delete: if signedIn() && resource.data.parentUid == uid();
+    }
+
+    match /trackers/{uniqueId} {
+      allow read, delete: if signedIn() && resource.data.parentUid == uid();
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && isParentOf(request.resource.data.childId);
+      allow update: if signedIn()
+        && resource.data.parentUid == uid()
+        && request.resource.data.parentUid == uid()
+        && isParentOf(request.resource.data.childId);
+    }
+
+    match /children/{childId} {
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && request.resource.data.deviceUid == null;
+      allow read: if signedIn()
+        && (resource.data.parentUid == uid() || resource.data.deviceUid == uid());
+      // Parent edits name/rules or unpairs (deviceUid -> null). Child phone only reports status.
+      allow update: if signedIn() && (
+        (resource.data.parentUid == uid()
+          && request.resource.data.parentUid == resource.data.parentUid
+          && (request.resource.data.deviceUid == resource.data.deviceUid
+              || request.resource.data.deviceUid == null))
+        || (resource.data.deviceUid == uid() && onlyChanges(['status']))
+      );
+      allow delete: if signedIn() && resource.data.parentUid == uid();
+
+      match /locations/{id} {
+        allow read, delete: if isParentOf(childId);
+        allow create: if isDeviceOf(childId)
+          && request.resource.data.source == 'phone'
+          && isNum(request.resource.data.lat) && isNum(request.resource.data.lng)
+          && isNum(request.resource.data.ts);
+      }
+
+      match /usage/{date} {
+        allow read, delete: if isParentOf(childId);
+        allow write: if isDeviceOf(childId);
+      }
+
+      match /places/{id} {
+        allow read: if isParentOf(childId) || isDeviceOf(childId);
+        allow write: if isParentOf(childId)
+          && isNum(request.resource.data.radius)
+          && request.resource.data.radius >= 30 && request.resource.data.radius <= 5000;
+        allow delete: if isParentOf(childId);
+      }
+
+      match /alerts/{id} {
+        allow read, delete: if isParentOf(childId);
+        allow update: if isParentOf(childId) && onlyChanges(['read']);
+        // The phone may raise only these alert types itself.
+        allow create: if isDeviceOf(childId)
+          && request.resource.data.type in ['sos', 'protection_off'];
+      }
+
+      match /meta/installedApps {
+        allow read: if isParentOf(childId) || isDeviceOf(childId);
+        allow write: if isDeviceOf(childId);
+      }
+
+      // meta/geoState and anything else: server only.
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "kidmo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test -w @kidmo/shared && npm --prefix firebase/functions test",
+    "typecheck": "npm run typecheck -w @kidmo/shared -w kidmo-parent -w kidmo-child && npm --prefix firebase/functions run typecheck",
+    "parent": "npm run android -w kidmo-parent",
+    "child": "npm run android -w kidmo-child"
+  },
+  "overrides": {
+    "react": "19.3.0"
+  }
+}

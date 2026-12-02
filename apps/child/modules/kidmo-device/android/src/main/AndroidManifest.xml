@@ -1,0 +1,54 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <!-- Screen time: granted by the user in Settings > Usage access -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <!-- List installed apps so the parent can pick which to block -->
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+  <uses-permission android:name="android.permission.INTERNET" />
+
+  <application>
+    <!-- Detects which app is in the foreground to enforce blocks / limits / bedtime. -->
+    <service
+      android:name="expo.modules.kidmodevice.GuardAccessibilityService"
+      android:exported="true"
+      android:label="@string/kidmo_accessibility_label"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/kidmo_accessibility" />
+    </service>
+
+    <!-- Local DNS filter. Only DNS queries go through it; other traffic is untouched. -->
+    <service
+      android:name="expo.modules.kidmodevice.DnsVpnService"
+      android:exported="true"
+      android:permission="android.permission.BIND_VPN_SERVICE">
+      <intent-filter>
+        <action android:name="android.net.VpnService" />
+      </intent-filter>
+    </service>
+
+    <activity
+      android:name="expo.modules.kidmodevice.BlockActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:launchMode="singleTask"
+      android:taskAffinity="com.kidmo.block"
+      android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+    <receiver
+      android:name="expo.modules.kidmodevice.BootReceiver"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

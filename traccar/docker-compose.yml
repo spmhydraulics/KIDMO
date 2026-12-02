@@ -1,0 +1,17 @@
+# Traccar GPS server for KIDMO trackers.
+# Run on any small Linux VPS with Docker:  docker compose up -d
+# Web UI: http://<server-ip>:8082  (create the admin account on first visit)
+services:
+  traccar:
+    image: traccar/traccar:6
+    restart: unless-stopped
+    ports:
+      - "8082:8082"          # web UI / API
+      - "5001:5001"          # gps103 / TK103 family
+      - "5013:5013"          # h02 (many cheap watches & trackers)
+      - "5023:5023"          # gt06 / Concox family
+      - "5093:5093"          # wetrack / some 4G kids' watches
+    volumes:
+      - ./traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - ./data:/opt/traccar/data
+      - ./logs:/opt/traccar/logs

@@ -1,0 +1,42 @@
+import type { ExpoConfig } from 'expo/config';
+
+const config: ExpoConfig = {
+  name: 'KIDMO Child',
+  slug: 'kidmo-child',
+  scheme: 'kidmochild',
+  version: '0.1.0',
+  orientation: 'portrait',
+  userInterfaceStyle: 'light',
+  platforms: ['android'],
+  android: {
+    package: 'com.kidmo.child',
+    permissions: [
+      'ACCESS_COARSE_LOCATION',
+      'ACCESS_FINE_LOCATION',
+      'ACCESS_BACKGROUND_LOCATION',
+      'FOREGROUND_SERVICE',
+      'FOREGROUND_SERVICE_LOCATION',
+      'POST_NOTIFICATIONS',
+      'RECEIVE_BOOT_COMPLETED',
+      'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+      'CAMERA',
+    ],
+  },
+  plugins: [
+    'expo-router',
+    'expo-status-bar',
+    'expo-background-task',
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission: 'KIDMO shares your location with your parent so they know you are safe.',
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
+    ['expo-camera', { cameraPermission: 'Used once to scan the pairing QR code from your parent’s phone.' }],
+  ],
+  experiments: { typedRoutes: false },
+};
+
+export default config;

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kidmo_accessibility_label">KIDMO App Limits</string>
+  <string name="kidmo_accessibility_description">Lets KIDMO see which app is open (only its name, never what is on screen) so it can apply the app limits, blocked apps and bedtime your parent set.</string>
+</resources>
